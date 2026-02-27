@@ -120,4 +120,28 @@ class ReservaController extends Controller
             return back()->withErrors($message);
         }
     }
+
+    // FINALIZAR
+    // El usuario indica que ya se fue de viaje
+    function finalizar(Reserva $reserva): RedirectResponse
+    {
+        // Solo el usuario dueño de la reserva puede completarla
+        if (Auth::user()->rol !== 'user' || $reserva->iduser !== Auth::user()->id) {
+            return back()->withErrors(['mensajeTexto' => 'No tienes permisos para marcar esta reserva como terminada.']);
+        }
+
+        // Si ya estaba finalizada, no hacemos nada
+        if ($reserva->isFinalizada()) {
+            return back()->with('info', 'La reserva ya estaba finalizada.');
+        }
+
+        try {
+            // touch() actualiza el campo updated_at al timestamp actual y guarda en BD
+            $reserva->touch();
+            return back()->with('success', '¡Esperamos que lo hayas pasado muy bien! Reserva marcada como finalizada. Ya puedes dejar un comentario en la página del destino.');
+        }
+        catch (\Exception $e) {
+            return back()->withErrors(['mensajeTexto' => 'Hubo un error al intentar finalizar la reserva.']);
+        }
+    }
 }

@@ -40,15 +40,22 @@ class VacacionController extends Controller
         // Buscamos la vacación con sus relaciones, si no la encuentra lanza una excepción
         $vacacion = Vacacion::with(['fotos', 'tipo', 'comentarios.user'])->findOrFail($id);
         $haReservado = false;
+        $haFinalizado = false;
 
         // Comprueba si el usuario autentificado ha reservado la vacación
         if (Auth::check() && Auth::user()->rol === 'user') {
-            $haReservado = Reserva::where('iduser', Auth::user()->id)
+            $reserva = Reserva::where('iduser', Auth::user()->id)
                 ->where('idvacacion', $id)
-                ->exists();
+                ->first();
+
+            // Comprobamos que la reserva existe y si el viaje ha finalizado
+            if ($reserva) {
+                $haReservado = true;
+                $haFinalizado = $reserva->isFinalizada();
+            }
         }
 
-        return view('vacacion.show', ['vacacion' => $vacacion, 'haReservado' => $haReservado]);
+        return view('vacacion.show', ['vacacion' => $vacacion, 'haReservado' => $haReservado, 'haFinalizado' => $haFinalizado]);
     }
 
     // CREATE

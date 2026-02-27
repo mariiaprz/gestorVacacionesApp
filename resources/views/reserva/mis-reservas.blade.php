@@ -57,13 +57,22 @@
                         <hr>
 
                         <div class="d-flex justify-content-between align-items-center mt-3">
-                            <a href="{{ route('vacacion.show', $reserva->vacacion->id) }}"
-                                class="btn btn-primary btn-sm py-2 px-3">Ver Viaje</a>
-
-                            <button type="button" class="btn btn-outline-danger btn-sm py-2 px-3" data-toggle="modal"
-                                data-target="#modalCancelReserva{{ $reserva->id }}">
-                                Cancelar
-                            </button>
+                            @if(!$reserva->isFinalizada())
+                            <div>
+                                <button type="button" class="btn btn-outline-success btn-sm py-2 px-3 mr-1"
+                                    data-toggle="modal" data-target="#modalFinalizarReserva{{ $reserva->id }}">
+                                    Finalizar Viaje
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-sm py-2 px-3"
+                                    data-toggle="modal" data-target="#modalCancelReserva{{ $reserva->id }}">
+                                    Cancelar
+                                </button>
+                            </div>
+                            @else
+                            <span class="badge badge-success py-2 px-3" style="font-size: 0.9rem;">
+                                <i class="ion-ios-checkmark-circle align-middle"></i> Finalizado
+                            </span>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -85,6 +94,48 @@
 </section>
 
 @foreach($reservas as $reserva)
+
+<!-- Modal finalizar reserva -->
+@if(!$reserva->isFinalizada())
+<div class="modal fade text-left" id="modalFinalizarReserva{{ $reserva->id }}" tabindex="-1" role="dialog"
+    aria-hidden="true" style="z-index: 1050;">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content"
+            style="border-radius: 10px; border: none; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+            <div class="modal-header bg-success text-white pb-3 pt-4">
+                <h5 class="modal-title font-weight-bold">
+                    <span class="ion-ios-checkmark-circle mr-2"
+                        style="font-size: 1.5rem; vertical-align: middle;"></span>
+                    Confirmar Finalización
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close"
+                    style="opacity: 0.8;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <p class="mb-2" style="font-size: 1.15rem; color: #333;">¿Confirmas que ya has realizado tu viaje a
+                    <strong>{{ $reserva->vacacion->titulo }}</strong>?
+                </p>
+                <p class="text-muted mb-0" style="font-size: 0.95rem;">Al finalizarlo, no podrás cancelarlo, pero se te
+                    habilitará la opción de dejar un comentario para otros viajeros.</p>
+            </div>
+            <div class="modal-footer bg-light px-4 py-3 justify-content-center" style="border-top: none;">
+                <button type="button" class="btn btn-outline-secondary font-weight-bold px-4 mx-2"
+                    data-dismiss="modal">Atrás</button>
+                <form action="{{ route('reserva.finalizar', $reserva) }}" method="POST" class="m-0">
+                    @csrf
+                    @method('PUT')
+                    <button type="submit" class="btn btn-success font-weight-bold px-4 shadow-sm mx-2">Sí, Finalizar
+                        Viaje</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
+<!-- Modal cancelar reserva -->
 <div class="modal fade text-left" id="modalCancelReserva{{ $reserva->id }}" tabindex="-1" role="dialog"
     aria-labelledby="modalCancelReservaTitle{{ $reserva->id }}" aria-hidden="true" style="z-index: 1050;">
     <div class="modal-dialog modal-dialog-centered" role="document">

@@ -52,13 +52,17 @@ class ComentarioController extends Controller
         $result = false;
 
         try {
-            // Se comprueba si el usuario ha reservado el viaje
-            $haReservado = Reserva::where('iduser', $comentario->iduser)
+            // Se comprueba si el usuario ha reservado y finalizado el viaje
+            $reserva = Reserva::where('iduser', $comentario->iduser)
                 ->where('idvacacion', $comentario->idvacacion)
-                ->exists();
+                ->first();
 
-            if (!$haReservado) {
+            if (!$reserva) {
                 return back()->withErrors(['mensajeTexto' => 'Debes reservar el viaje para comentar.']);
+            }
+
+            if (!$reserva->isFinalizada()) {
+                return back()->withErrors(['mensajeTexto' => 'Debes finalizar el viaje antes de comentar.']);
             }
 
             $result = $comentario->save();

@@ -36,6 +36,7 @@ Route::resource('vacacion', VacacionController::class);
 // Reserva
 Route::resource('reserva', ReservaController::class)->only(['index', 'destroy', 'store']);
 Route::get('reserva/mis-reservas', [ReservaController::class , 'misReservas'])->name('reserva.mis-reservas');
+Route::put('reserva/{reserva}/finalizar', [ReservaController::class , 'finalizar'])->name('reserva.finalizar');
 
 // Comentario
 Route::post('comentario', [ComentarioController::class , 'store'])->name('comentario.store');

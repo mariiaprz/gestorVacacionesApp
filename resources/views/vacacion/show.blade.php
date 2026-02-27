@@ -112,7 +112,7 @@
                                 class="font-weight-bold text-dark" style="text-decoration: underline;">verificar tu
                                 correo electrónico</a> para poder comentar.
                         </div>
-                        @elseif($haReservado)
+                        @elseif($haReservado && $haFinalizado)
                         <h3 class="mb-5">Deja tu comentario</h3>
                         <form action="{{ route('comentario.store') }}" method="POST" class="p-5 bg-light">
                             @csrf
@@ -126,9 +126,16 @@
                                 <input type="submit" value="Publicar Comentario" class="btn py-3 px-4 btn-primary">
                             </div>
                         </form>
+                        @elseif($haReservado && !$haFinalizado)
+                        <div class="alert alert-info" style="font-size: 0.95rem;">
+                            <i class="ion-ios-information-circle"></i> Debes marcar este viaje como
+                            <strong>Finalizado</strong> en tu sección de <a href="{{ route('reserva.mis-reservas') }}"
+                                class="font-weight-bold text-dark" style="text-decoration: underline;">Mis Reservas</a>
+                            para poder valorarlo.
+                        </div>
                         @else
-                        <div class="alert alert-info">Debes tener una reserva confirmada de este paquete para poder
-                            valorarlo.</div>
+                        <div class="alert alert-info" style="font-size: 0.95rem;">Debes tener una reserva confirmada y
+                            finalizada de este paquete para poder valorarlo.</div>
                         @endif
                         @else
                         <div class="alert alert-secondary">Las valoraciones son exclusivas para clientes.</div>
